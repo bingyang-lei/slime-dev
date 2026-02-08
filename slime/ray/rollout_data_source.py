@@ -51,10 +51,12 @@ class RolloutDataSourceMultiFile:
         # === 1. Scan files ===
         self.data_files = []
         if os.path.isdir(args.prompt_data):
+            print("args.prompt_data is a directory")
             self.data_files = glob.glob(os.path.join(args.prompt_data, "*.jsonl")) + \
                               glob.glob(os.path.join(args.prompt_data, "*.parquet"))
         else:
             self.data_files = [args.prompt_data]
+            print("args.prompt_data is not a directory, it is a file")
         
         # Optional: filter out specific files (customize as needed)
         files_to_skip = set()  # Add filenames to skip if needed

@@ -5,10 +5,10 @@ pkill -9 sglang
 sleep 3
 ray stop --force
 pkill -9 ray
-pkill -9 python
+# pkill -9 python
 sleep 3
 pkill -9 ray
-pkill -9 python
+# pkill -9 python
 
 set -ex
 
@@ -117,10 +117,12 @@ MODEL_ARGS=(
    --moe-aux-loss-coeff 0.001
    --post-self-attn-layernorm
    --post-mlp-layernorm
+   
+   --position-embedding-type rope
 )
 
 CKPT_ARGS=(
-   --hf-checkpoint /apdcephfs/mnt/cephfs/users/yuchenfan/gpt-oss-2b-A0.5B
+   --hf-checkpoint /mnt/shared-storage-user/leihaodi/data/gpt-oss-2b-A0.5B
    --ref-load  /apdcephfs/mnt/cephfs/users/yuchenfan/qwen-3-next-2B-A0.5B-torch_dist
 #    --load ${BASE_FOLDER}/your-model_slime/
 #    --save ${BASE_FOLDER}/your-model_slime/
@@ -135,7 +137,7 @@ CKPT_ARGS=(
 
 SFT_ARGS=(
    --rollout-function-path slime.rollout.sft_rollout.generate_rollout
-   --prompt-data /apdcephfs/mnt/cephfs/data/final_train_data_parquet
+   --prompt-data /mnt/shared-storage-user/p1-shared/fanyuchen/pretrain/decay-data
    --input-key text
    --rollout-shuffle
    --num-rollout 1000000
@@ -190,10 +192,12 @@ OPTIMIZER_ARGS=(
 )
 
 WANDB_ARGS=(
-   --use-wandb
-   --wandb-project slime-pretrain
-   --wandb-group qwen-kimi-olmo3
-   --wandb-key 448ad9b79b563f75fbc01c9a69db00e98ffadae2
+   # --use-wandb
+   # --wandb-project slime-pretrain
+   # --wandb-group qwen-kimi-olmo3
+   # --wandb-key 2abfc7b9f957a374a4c015e7e048feff9ae0bc4e
+   # --wandb-mode offline
+   # --wandb-dir /mnt/shared-storage-user/leihaodi/slime
 )
 
 MISC_ARGS=(
@@ -221,7 +225,7 @@ ray start --head --node-ip-address ${MASTER_ADDR} --num-gpus 8 --disable-usage-s
 # Build the runtime environment JSON with proper variable substitution
 RUNTIME_ENV_JSON="{
   \"env_vars\": {
-    \"PYTHONPATH\": \"/apdcephfs/mnt/cephfs/users/yuchenfan/Megatron-LM/\",
+    \"PYTHONPATH\": \"/mnt/shared-storage-user/leihaodi/Megatron-LM\",
     \"CUDA_DEVICE_MAX_CONNECTIONS\": \"1\",
     \"NCCL_NVLS_ENABLE\": \"${HAS_NVLINK}\",
     \"no_proxy\": \"${no_proxy}\",

@@ -1,0 +1,176 @@
+#!/bin/bash
+
+
+
+set -ex
+
+# export NCCL_SOCKET_IFNAME=eth0
+# export NCCL_PXN_DISABLE=0
+# export NCCL_CROSS_NIC=1
+# export NCCL_IB_DISABLE=0
+# export NCCL_IB_HCA=mlx5_gdr_0,mlx5_gdr_1,mlx5_gdr_2,mlx5_gdr_3,mlx5_gdr_4,mlx5_gdr_5,mlx5_gdr_6,mlx5_gdr_7
+# export NCCL_IB_GID_INDEX=1
+
+# ulimit -l unlimited
+
+# ulimit -a 
+
+MASTER_ADDR=127.0.0.1
+MASTER_PORT=$2
+NNODES=1
+CLUSTER_SIZE=$NNODES
+export RAY_EXPERIMENTAL_NOSET_CUDA_VISIBLE_DEVICES=0
+USE_FUSED_KERNELS=True
+
+LOCAL_ADDR=${MASTER_ADDR:-"127.0.0.1"}
+
+
+MODEL_NAME="qwen3-next"
+TOTAL_PARAMS="2B"
+ACTIVE_PARAMS="0.5B"  # Inferred from A0.5B in file paths
+LEARNING_RATE="4e-3"      # From OPTIMIZER_ARGS
+GLOBAL_BATCH_SIZE="2048"   # From SFT_ARGS
+
+WANDB_RUN_NAME="${MODEL_NAME}-${TOTAL_PARAMS}-A${ACTIVE_PARAMS}-lr${LEARNING_RATE}-bsz${GLOBAL_BATCH_SIZE}-kimi"
+
+# Force wandb to run offline (no network calls).
+# export WANDB_MODE=offline
+
+NVLINK_COUNT=$(nvidia-smi topo -m 2>/dev/null | grep -o 'NV[0-9][0-9]*' | wc -l)
+if [ "$NVLINK_COUNT" -gt 0 ]; then
+    HAS_NVLINK=1
+else
+    HAS_NVLINK=0
+fi
+echo "HAS_NVLINK: $HAS_NVLINK (detected $NVLINK_COUNT NVLink references)"
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)"
+source "${SCRIPT_DIR}/models/qwen3-kimi-2B-A0.5B.sh"
+
+CKPT_ARGS=(
+   --hf-checkpoint /mnt/jdea-jpfs-new/chenyanxu.9/model/full_linear_attn
+   #--hf-checkpoint /mnt/jdea-jpfs-new/chenyanxu.9/qwen-3-next-FP8
+   --ref-load /mnt/jdea-jpfs-new/chenyanxu.9/model/full_linear_attn
+   --load /mnt/jdea-jpfs-new/chenyanxu.9/qwen-kimi-olmo3-0113-v2-decay/
+   --save /mnt/jdea-jpfs-new/chenyanxu.9/linear_full_0120/
+   --save-interval 2048
+)
+
+# --hf-checkpoint /apdcephfs/mnt/cephfs/users/yuchenfan/qwen-3-next-2B-A0.5B
+#    #--hf-checkpoint /apdcephfs/mnt/cephfs/users/yuchenfan/qwen-3-next-FP8
+#    --ref-load /apdcephfs/mnt/cephfs/users/yuchenfan/qwen-3-next-2B-A0.5B-torch_dist
+   # --load /apdcephfs/mnt/cephfs/users/yuchenfan/qwen-kda-fixed-data-aug-checked/
+   # --save /apdcephfs/mnt/cephfs/users/yuchenfan/qwen-kda-fixed-data-aug-checked/
+
+EVAL_ARGS=(
+   --eval-interval 512
+   
+   --eval-prompt-data c4 /mnt/jdea-jpfs-new/chenyanxu.9/data/PPL-Eval/c4/validation_sample_truncated.jsonl pes2o /mnt/jdea-jpfs-new/chenyanxu.9/data/PPL-Eval/pes2o/validation_sample_truncated.jsonl pile /mnt/jdea-jpfs-new/chenyanxu.9/data/PPL-Eval/pile/validation_sample_truncated.jsonl s2orc /mnt/jdea-jpfs-new/chenyanxu.9/data/PPL-Eval/s2orc/validation_sample_truncated.jsonl mmlu-redux /mnt/jdea-jpfs-new/chenyanxu.9/data/PPL-Eval/mmlu-redux-all_ppl.jsonl mmlu-pro /mnt/jdea-jpfs-new/chenyanxu.9/data/PPL-Eval/mmlu-pro_all_ppl.jsonl supergpqa /mnt/jdea-jpfs-new/chenyanxu.9/data/PPL-Eval/SuperGPQA-all_ppl.jsonl gsm8k /mnt/jdea-jpfs-new/chenyanxu.9/data/PPL-Eval/gsm8k_ppl.jsonl bbh /mnt/jdea-jpfs-new/chenyanxu.9/data/PPL-Eval/bbh_all_ppl.jsonl mbpp /mnt/jdea-jpfs-new/chenyanxu.9/data/PPL-Eval/mbpp_ppl.jsonl
+)
+
+SFT_ARGS=(
+   --rollout-function-path slime.rollout.sft_rollout.generate_rollout
+   --prompt-data /mnt/jdea-jpfs-new/chenyanxu.9/data/decay_train_data_parquet_all_1231_30b_v2
+   --input-key text
+   --rollout-shuffle
+   --num-rollout 100000
+   --rollout-batch-size 1024
+   --global-batch-size 1024
+   --eval-batch-size 512
+   --loss-type sft_loss
+   --calculate-per-token-loss
+   --disable-compute-advantages-and-returns
+   --debug-train-only
+   # --log-file-path logs/train_$(date +%Y%m%d_%H%M%S)
+   # --save-debug-train-data ./debug_data/{rollout_id}.pt
+)
+
+PERF_ARGS=(
+   --tensor-model-parallel-size 1
+   --sequence-parallel
+   --pipeline-model-parallel-size 1
+   --context-parallel-size 1
+   --expert-model-parallel-size 1
+   --expert-tensor-parallel-size 1
+
+   # --recompute-granularity full
+   # --recompute-method uniform
+   # --recompute-num-layers 1
+   --balance-data
+   --use-dynamic-batch-size
+   --max-tokens-per-gpu 11264
+)
+
+OPTIMIZER_ARGS=(
+   --optimizer adam
+   --lr 8e-3
+   --lr-decay-style WSD
+   --lr-wsd-decay-style exponential
+   --lr-wsd-decay-iters 30000
+   --lr-warmup-iters 2000
+   --lr-decay-iters 10000000
+   --min-lr 0
+   --adam-beta1 0.9
+   --adam-beta2 0.95
+   --override-opt_param-scheduler
+   # --weight-decay 0.1
+   # 其他训练参数，如 --global-batch-size, --train-iters 等
+   # --train-iters 10000  # 明确指定总步数
+)
+
+unset http_proxy
+unset https_proxy
+unset HTTP_PROXY
+unset HTTPS_PROXY
+export WANDB_API_KEY=local-b0d90ad40bfaa2dd58fa4525f18c82ccb8aca2c6 # your_wandb_key
+export WANDB_ENTITY=automl # your_wandb_entity
+export WANDB_PROJECT=xch # your_wandb_project
+wandb login --relogin --host=http://11.71.1.218:8082 ${WANDB_API_KEY}
+WANDB_ARGS=(
+   --use-wandb
+   --wandb-project ${WANDB_PROJECT}
+   --wandb-group linear_full_0120
+)
+
+MISC_ARGS=(
+   # default dropout in megatron is 0.1
+   --attention-dropout 0.0
+   --hidden-dropout 0.0
+   # should be good for model performance
+   --accumulate-allreduce-grads-in-fp32
+   --attention-softmax-in-fp32
+   # need to comment this when using model with MLA
+   --attention-backend flash
+)
+
+MTP_TRAINING_ARGS=(
+   --enable-mtp-training
+   --mtp-loss-scaling-factor 0.1
+   --mtp-num-layers 1
+)
+
+
+# Set PYTHONPATH for the training environment
+export PYTHONPATH="/mnt/jdea-jpfs-new/chenyanxu.9/Megatron-LM/:${SCRIPT_DIR}:$PYTHONPATH"
+
+# Ray cluster management - following the working script pattern
+echo "--------------------------------"
+echo "PYTHONPATH: $PYTHONPATH"
+echo "--------------------------------"   
+
+python3 train_async.py \
+   --actor-num-nodes 1 \
+   --actor-num-gpus-per-node 8 \
+   --train-env-vars "{\"PYTHONPATH\": \"$PYTHONPATH\"}" \
+   ${MODEL_ARGS[@]} \
+   ${CKPT_ARGS[@]} \
+   ${SFT_ARGS[@]} \
+   ${OPTIMIZER_ARGS[@]} \
+   ${EVAL_ARGS[@]} \
+   ${GRPO_ARGS[@]} \
+   ${WANDB_ARGS[@]} \
+   ${PERF_ARGS[@]} \
+   ${SGLANG_ARGS[@]} \
+   ${MISC_ARGS[@]} \
+   ${CUSTOM_ARGS[@]} \
+   ${MTP_TRAINING_ARGS[@]}

@@ -125,11 +125,15 @@ class FSDPLRScheduler(LRScheduler):
             coeff = 0.5 * (math.cos(math.pi * decay_ratio) + 1.0)
         elif self.lr_decay_style == "WSD":
             wsd_anneal_start_ = self.lr_decay_steps - self.wsd_decay_steps
+            print(f"wsd_anneal_start_: {wsd_anneal_start_}")
+            print(f"self.last_epoch: {self.last_epoch}")
             if self.last_epoch <= wsd_anneal_start_:
                 coeff = 1.0
             else:
                 wsd_steps = self.last_epoch - wsd_anneal_start_
+                print(f"wsd_steps: {wsd_steps}")
                 wsd_decay_ratio = float(wsd_steps) / float(self.wsd_decay_steps)
+                print(f"wsd_decay_ratio: {wsd_decay_ratio}")
                 if self.lr_wsd_decay_style == "linear":
                     coeff = 1.0 - wsd_decay_ratio
                 elif self.lr_wsd_decay_style == "cosine":

@@ -14,7 +14,7 @@ from transformers.cache_utils import Cache
 from transformers.processing_utils import Unpack
 import sys
 import os
-fla_path = '/apdcephfs/mnt/cephfs/users/yuchenfan/flash-linear-attention'
+fla_path = '/mnt/shared-storage-user/leihaodi/pretrain/flash-linear-attention'
 
 # 只在路径存在且尚未在 sys.path 中时才添加
 if os.path.exists(fla_path) and fla_path not in sys.path:

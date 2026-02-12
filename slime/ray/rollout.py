@@ -866,6 +866,38 @@ def _log_eval_rollout_data(rollout_id, args, data, extra_metrics: dict[str, Any]
 
     log_dict = extra_metrics or {}
     for key in data.keys():
+        # print("=" * 80)
+        # print(f"Dataset: {key}")
+        # print(f"rollout_id: {rollout_id}")
+        # print(f"extra_metrics: {extra_metrics}")
+        
+        # # 安全地打印data[key]的结构
+        # print(f"\ndata[{key}] keys: {list(data[key].keys())}")
+        
+        # for field_name, field_value in data[key].items():
+        #     if field_name == "samples":
+        #         print(f"\n  {field_name}: [{len(field_value)} Sample objects]")
+        #         if field_value:
+        #             sample = field_value[0]
+        #             print(f"    Sample[0] attributes: {list(vars(sample).keys()) if hasattr(sample, '__dict__') else 'N/A'}")
+        #             # 打印第一个sample的关键信息
+        #             for attr in ['index', 'reward', 'response_length', 'status']:
+        #                 if hasattr(sample, attr):
+        #                     print(f"      {attr}: {getattr(sample, attr)}")
+        #     elif isinstance(field_value, list):
+        #         print(f"\n  {field_name}: [list, length={len(field_value)}]")
+        #         # 只打印前3个元素
+        #         print(f"    First 3 items: {field_value[:3]}")
+        #     else:
+        #         print(f"\n  {field_name}: {field_value}")
+        
+        # # 检查是否有rewards字段
+        # rewards = data[key].get("rewards", [])
+        # print(f"\n  rewards found: {'Yes' if rewards else 'No'}")
+        # print(f"  'rewards' in data[key]: {'rewards' in data[key]}")
+        # print(f"  'is_rewards' in data[key]: {'is_rewards' in data[key]}")  # 检查你代码中的错误
+        
+        # print("=" * 80)
         rewards = data[key]["rewards"] if "is_rewards" in data[key] else []
         if not rewards:
             continue

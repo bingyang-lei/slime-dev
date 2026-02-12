@@ -45,7 +45,7 @@ def eval_rollout(args, rollout_id: int) -> dict[str, dict[str, list[Any]]]:
 
 def eval_rollout_single_dataset(
     args, rollout_id: int, name: str, path: str
-) -> dict[str, dict[str, list[Any]]]:
+    ) -> dict[str, dict[str, list[Any]]]:
     """Generate SFT-style evaluation data for a single dataset.
 
     Args:

@@ -109,6 +109,7 @@ def train(args):
 
                 # 4. 将聚合后的结果记录
                 if final_log_dict:
+                    print(f"Eval rollout {rollout_id}: {final_log_dict}")
                     from slime.utils import logging_utils
                     logging_utils.log(args, final_log_dict, step_key='eval/step')
 

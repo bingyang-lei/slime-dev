@@ -1,11 +1,11 @@
 #!/bin/bash
 
-
+cd /mnt/shared-storage-user/leihaodi/pretrain/slime
 pkill -9 sglang
 sleep 3
 ray stop --force
 pkill -9 ray
-# pkill -9 python
+pkill -9 python
 sleep 3
 pkill -9 ray
 set -ex
@@ -56,20 +56,20 @@ source "${SCRIPT_DIR}/models/qwen3-kimi-2B-A0.5B.sh"
 
 # SWA (Sliding Window Attention) args from scripts/models/gpt-oss.sh
 SWA_ARGS=(
-   --window-attn-skip-freq 2
-   --window-size 128,0
-   --activation-func-clamp-value 7.0
+   # --window-attn-skip-freq 4
+   # --window-size 128,0
+   # --activation-func-clamp-value 7.0
 )
 
 CKPT_ARGS=(
-   --hf-checkpoint /mnt/shared-storage-user/leihaodi/pretrain/models/96255
+   --hf-checkpoint /mnt/shared-storage-user/leihaodi/pretrain/models/137215
    #--hf-checkpoint /mnt/jdea-jpfs-new/chenyanxu.9/qwen-3-next-FP8
-   --ref-load /mnt/shared-storage-user/leihaodi/pretrain/models/96255_torch_dist
+   --ref-load /mnt/shared-storage-user/leihaodi/pretrain/models/137215_torch_dist
    #--random-init
-   #--megatron-to-hf-mode bridge
-   --load /mnt/shared-storage-user/leihaodi/qwen-kimi-olmo3-0113-v2-decay-null
-   --save /mnt/shared-storage-user/leihaodi/qwen-kimi-olmo3-0113-v2-decay-null
-   --save-interval 4096
+   # --megatron-to-hf-mode bridge
+   --load /mnt/shared-storage-user/leihaodi/pretrain/models/137215_torch_dist
+   --save /mnt/shared-storage-user/leihaodi/qwen-kimi-olmo3-0113-v2-decay-137215-wo-swa-save
+   --save-interval 40960
    --data-source-path slime.ray.rollout_data_source.RolloutDataSourceMultiFileWithBuffer
    
 )
@@ -81,9 +81,9 @@ CKPT_ARGS=(
    # --save /apdcephfs/mnt/cephfs/users/yuchenfan/qwen-kda-fixed-data-aug-checked/
 
 EVAL_ARGS=(
-  --eval-interval 20
+  --eval-interval 512
   --eval-prompt-data \
-   c4 /mnt/shared-storage-user/leihaodi/pretrain/PPL-eval/c4/validation_sample_truncated.jsonl \
+   c4 /mnt/shared-storage-user/leihaodi/pretrain/PPL-eval/c4/validation_sample_truncated.jsonl
    pes2o /mnt/shared-storage-user/leihaodi/pretrain/PPL-eval/pes2o/validation_sample_truncated.jsonl \
    pile /mnt/shared-storage-user/leihaodi/pretrain/PPL-eval/pile/validation_sample_truncated.jsonl \
    s2orc /mnt/shared-storage-user/leihaodi/pretrain/PPL-eval/s2orc/validation_sample_truncated.jsonl \
@@ -101,8 +101,8 @@ SFT_ARGS=(
    --input-key text
    --rollout-shuffle
    --num-rollout 35000
-   --rollout-batch-size 1024
-   --global-batch-size 1024
+   --rollout-batch-size 4096
+   --global-batch-size 4096
    --eval-batch-size 512
    --loss-type sft_loss
    --calculate-per-token-loss
@@ -133,9 +133,14 @@ OPTIMIZER_ARGS=(
    --lr 8e-3
    --lr-decay-style WSD
    --lr-wsd-decay-style exponential
-   --lr-wsd-decay-iters 30000
+
+   # --lr-wsd-decay-iters 30000
+   # --lr-warmup-iters 0
+   # --lr-decay-iters 30000
+   --lr-wsd-decay-iters 8200
    --lr-warmup-iters 0
-   --lr-decay-iters 30000
+   --lr-decay-iters 165895
+
    --min-lr 0
    --adam-beta1 0.9
    --adam-beta2 0.95

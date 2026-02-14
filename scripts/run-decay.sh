@@ -69,7 +69,7 @@ CKPT_ARGS=(
    # --megatron-to-hf-mode bridge
    --load /mnt/shared-storage-user/leihaodi/pretrain/models/137215_torch_dist
    --save /mnt/shared-storage-user/leihaodi/qwen-kimi-olmo3-0113-v2-decay-137215-wo-swa-save
-   --save-interval 40960
+   --save-interval 4096
    --data-source-path slime.ray.rollout_data_source.RolloutDataSourceMultiFileWithBuffer
    
 )

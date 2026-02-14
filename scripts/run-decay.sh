@@ -81,7 +81,7 @@ CKPT_ARGS=(
    # --save /apdcephfs/mnt/cephfs/users/yuchenfan/qwen-kda-fixed-data-aug-checked/
 
 EVAL_ARGS=(
-  --eval-interval 512
+  --eval-interval 256
   --eval-prompt-data \
    c4 /mnt/shared-storage-user/leihaodi/pretrain/PPL-eval/c4/validation_sample_truncated.jsonl
    pes2o /mnt/shared-storage-user/leihaodi/pretrain/PPL-eval/pes2o/validation_sample_truncated.jsonl \
@@ -97,10 +97,11 @@ EVAL_ARGS=(
 
 SFT_ARGS=(
    --rollout-function-path slime.rollout.sft_rollout.generate_rollout
+   --moe-shared-expert-gate
    --prompt-data /mnt/shared-storage-user/p1-shared/fanyuchen/pretrain/decay-data
    --input-key text
    --rollout-shuffle
-   --num-rollout 35000
+   --num-rollout 10000
    --rollout-batch-size 4096
    --global-batch-size 4096
    --eval-batch-size 512
@@ -134,12 +135,9 @@ OPTIMIZER_ARGS=(
    --lr-decay-style WSD
    --lr-wsd-decay-style exponential
 
-   # --lr-wsd-decay-iters 30000
-   # --lr-warmup-iters 0
-   # --lr-decay-iters 30000
    --lr-wsd-decay-iters 8200
    --lr-warmup-iters 0
-   --lr-decay-iters 165895
+   --lr-decay-iters 8200
 
    --min-lr 0
    --adam-beta1 0.9
@@ -158,11 +156,11 @@ export WANDB_API_KEY=2abfc7b9f957a374a4c015e7e048feff9ae0bc4e # your_wandb_key
 export WANDB_PROJECT=slime-pretrain # your_wandb_project
 # wandb login --relogin --host=http://11.71.1.218:8082 ${WANDB_API_KEY}
 WANDB_ARGS=(
-   --use-wandb
-   --wandb-project ${WANDB_PROJECT}
-   --wandb-group run-decay
-   --wandb-mode offline
-   --wandb-dir /mnt/shared-storage-user/leihaodi/pretrain/slime
+   # --use-wandb
+   # --wandb-project ${WANDB_PROJECT}
+   # --wandb-group run-decay
+   # --wandb-mode offline
+   # --wandb-dir /mnt/shared-storage-user/leihaodi/pretrain/slime
 )
 
 MISC_ARGS=(

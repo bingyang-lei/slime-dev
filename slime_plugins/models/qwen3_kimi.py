@@ -14,17 +14,24 @@ from transformers.cache_utils import Cache
 from transformers.processing_utils import Unpack
 import sys
 import os
-fla_path = '/mnt/shared-storage-user/leihaodi/pretrain/flash-linear-attention'
 
-# 只在路径存在且尚未在 sys.path 中时才添加
-if os.path.exists(fla_path) and fla_path not in sys.path:
-    sys.path.insert(0, fla_path)  # insert at front to prioritize
+# fla_path = '/mnt/shared-storage-user/leihaodi/pretrain/flash-linear-attention-22222'
+
+# # 只在路径存在且尚未在 sys.path 中时才添加
+# if os.path.exists(fla_path) and fla_path not in sys.path:
+#     sys.path.insert(0, fla_path)  # insert at front to prioritize
 
 from fla.modules import FusedRMSNormGated, ShortConvolution
 from fla.ops.gated_delta_rule import chunk_gated_delta_rule
 from fla.layers.utils import get_unpad_data, index_first_axis, pad_input
 from fla.ops.kda import chunk_kda, fused_recurrent_kda
 from fla.ops.kda.gate import fused_kda_gate
+
+import inspect
+sig = inspect.signature(fused_kda_gate)
+print(f"[DEBUG] fused_kda_gate 来源: {fused_kda_gate.__module__}")
+print(f"[DEBUG] fused_kda_gate 参数: {list(sig.parameters.keys())}")
+
 from transformers.models.qwen3_next.modeling_qwen3_next import (
     Qwen3NextAttention,
     Qwen3NextRMSNorm,

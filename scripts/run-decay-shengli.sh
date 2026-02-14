@@ -55,7 +55,15 @@ CKPT_ARGS=(
 EVAL_ARGS=(
    --eval-interval 512
    
-   --eval-prompt-data c4 /mnt/shared-storage-user/p1-shared/fanyuchen/pretrain/pretrain/eval_data/c4.jsonl pes2o /mnt/shared-storage-user/p1-shared/fanyuchen/pretrain/pretrain/eval_data/pes2o.jsonl pile /mnt/shared-storage-user/p1-shared/fanyuchen/pretrain/pretrain/eval_data/pile.jsonl s2orc /mnt/shared-storage-user/p1-shared/fanyuchen/pretrain/pretrain/eval_data/s2orc.jsonl gsm8k /mnt/shared-storage-user/p1-shared/fanyuchen/pretrain/pretrain/eval_data/gsm8k.jsonl code /mnt/shared-storage-user/p1-shared/fanyuchen/pretrain/pretrain/eval_data/code.jsonl mmlu /mnt/shared-storage-user/p1-shared/fanyuchen/pretrain/pretrain/eval_data/mmlu-pro.jsonl super-gpqa /mnt/shared-storage-user/p1-shared/fanyuchen/pretrain/pretrain/eval_data/super-gpqa.jsonl bbh /mnt/shared-storage-user/p1-shared/fanyuchen/pretrain/pretrain/eval_data/bbh.jsonl
+   --eval-prompt-data c4 /mnt/shared-storage-user/p1-shared/fanyuchen/pretrain/pretrain/eval_data/c4.jsonl \
+   pes2o /mnt/shared-storage-user/p1-shared/fanyuchen/pretrain/pretrain/eval_data/pes2o.jsonl \
+   pile /mnt/shared-storage-user/p1-shared/fanyuchen/pretrain/pretrain/eval_data/pile.jsonl \
+   s2orc /mnt/shared-storage-user/p1-shared/fanyuchen/pretrain/pretrain/eval_data/s2orc.jsonl \
+   gsm8k /mnt/shared-storage-user/p1-shared/fanyuchen/pretrain/pretrain/eval_data/gsm8k.jsonl \
+   code /mnt/shared-storage-user/p1-shared/fanyuchen/pretrain/pretrain/eval_data/code.jsonl \
+   mmlu /mnt/shared-storage-user/p1-shared/fanyuchen/pretrain/pretrain/eval_data/mmlu-pro.jsonl \
+   super-gpqa /mnt/shared-storage-user/p1-shared/fanyuchen/pretrain/pretrain/eval_data/super-gpqa.jsonl \
+   bbh /mnt/shared-storage-user/p1-shared/fanyuchen/pretrain/pretrain/eval_data/bbh.jsonl
 )
 
 SFT_ARGS=(

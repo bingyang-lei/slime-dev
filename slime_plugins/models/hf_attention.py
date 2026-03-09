@@ -23,8 +23,12 @@ class HuggingfaceAttention(MegatronModule, ABC):
         layer_number: int,
         cp_comm_type: str = "p2p",
         pg_collection=None,
+        model_comm_pgs=None,
     ):
         super().__init__(config=config)
+        # Megatron main branch passes model_comm_pgs; older branches/plugins use pg_collection.
+        if model_comm_pgs is not None and pg_collection is None:
+            pg_collection = model_comm_pgs
         self.args = args
         self.config = config
         # Note that megatron layer_number starts at 1

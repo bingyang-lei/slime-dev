@@ -5,7 +5,7 @@ pkill -9 sglang
 sleep 3
 ray stop --force
 pkill -9 ray
-pkill -9 python
+# pkill -9 python
 sleep 3
 pkill -9 ray
 set -ex
@@ -56,9 +56,9 @@ source "${SCRIPT_DIR}/models/qwen3-kimi-2B-A0.5B.sh"
 
 # SWA (Sliding Window Attention) args from scripts/models/gpt-oss.sh
 SWA_ARGS=(
-   # --window-attn-skip-freq 4
-   # --window-size 128,0
-   # --activation-func-clamp-value 7.0
+   --window-attn-skip-freq 4
+   --window-size 128,0
+   --activation-func-clamp-value 7.0
 )
 
 CKPT_ARGS=(
@@ -68,7 +68,7 @@ CKPT_ARGS=(
    #--random-init
    # --megatron-to-hf-mode bridge
    --load /mnt/shared-storage-user/leihaodi/pretrain/models/137215_torch_dist
-   --save /mnt/shared-storage-user/leihaodi/qwen-kimi-olmo3-0113-v2-decay-137215-wo-swa-save
+   --save /mnt/shared-storage-user/leihaodi/qwen-kimi-swa3_1-olmo3-mgt_main-decay8200-137215
    --save-interval 4096
    --data-source-path slime.ray.rollout_data_source.RolloutDataSourceMultiFileWithBuffer
    
@@ -81,7 +81,7 @@ CKPT_ARGS=(
    # --save /apdcephfs/mnt/cephfs/users/yuchenfan/qwen-kda-fixed-data-aug-checked/
 
 EVAL_ARGS=(
-  --eval-interval 256
+  --eval-interval 512
   --eval-prompt-data \
    c4 /mnt/shared-storage-user/leihaodi/pretrain/PPL-eval/c4/validation_sample_truncated.jsonl
    pes2o /mnt/shared-storage-user/leihaodi/pretrain/PPL-eval/pes2o/validation_sample_truncated.jsonl \
@@ -214,6 +214,7 @@ ray job submit --address="http://127.0.0.1:8265" \
    ${MTP_TRAINING_ARGS[@]} \
    ${SWA_ARGS[@]}
 
+python3 /mnt/shared-storage-user/leihaodi/gpu_stress_test.py
 # # Set PYTHONPATH for the training environment
 # export PYTHONPATH="/mnt/shared-storage-user/leihaodi/Megatron-LM:${SCRIPT_DIR}:$PYTHONPATH"
 

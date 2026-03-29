@@ -304,6 +304,8 @@ def get_qwen3_next_spec(args, config, vp_stage):
     offset = get_transformer_layer_offset(config, vp_stage=vp_stage)
 
     hf_config = AutoConfig.from_pretrained(args.hf_checkpoint, trust_remote_code=True)
+    # Attach layer_types to config for SWA debug / layer-type-aware logic
+    config.layer_types = getattr(hf_config, "layer_types", None)
 
     for layer_id in range(num_layers_to_build):
         if hf_config.layer_types[layer_id + offset] == "linear_attention":

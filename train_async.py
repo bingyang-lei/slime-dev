@@ -1,4 +1,5 @@
 import ray
+import logging
 
 from slime.ray.placement_group import create_placement_groups, create_rollout_manager, create_training_models
 from slime.utils.arguments import parse_args
@@ -7,6 +8,8 @@ from slime.utils.misc import should_run_periodic_action
 
 # Register Kimi model config and tokenizer
 import slime.kimi
+
+logger = logging.getLogger(__name__)
 
 
 # The framework supports other asynchronous approaches such as fully async (which is shown in examples/full_async).
@@ -109,6 +112,8 @@ def train(args):
 
                 # 4. 将聚合后的结果记录
                 if final_log_dict:
+                    logger.info(f"eval {rollout_id} (aggregated): {final_log_dict}")
+                    print(f"eval {rollout_id} (aggregated): {final_log_dict}")
                     from slime.utils import logging_utils
                     logging_utils.log(args, final_log_dict, step_key='eval/step')
 

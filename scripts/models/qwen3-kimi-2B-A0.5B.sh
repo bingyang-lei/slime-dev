@@ -55,6 +55,9 @@ MODEL_ARGS=(
    --post-self-attn-layernorm
    --post-mlp-layernorm
    --mtp-num-layers 1
+
+   # 仅使用zce时开启，并在run-decay中改变ref-load，hf-checkpoint等参数
+   --num-zero-experts 16
 )
 
 # vocab size 151936 * 384 = 58M

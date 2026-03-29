@@ -193,11 +193,11 @@ if __name__ == "__main__":
         raise ValueError(
             "Either --model-name or --origin-hf-dir must be provided, so that we can know the name of the params."
         )
-
+    print(f"args.model_name: {args.model_name}")
     if args.model_name is None:
         hf_config = AutoConfig.from_pretrained(args.origin_hf_dir, trust_remote_code=True)
         args.model_name = type(hf_config).__name__.lower()
-
+    print(f"args.model_name: {args.model_name}")
     state_dict = {}
     print(f"loading model from {args.input_dir}")
     t = time.time()
